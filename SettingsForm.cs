@@ -285,13 +285,16 @@ namespace TrayMonitor
             DataGridViewTextBoxColumn cLabel = new DataGridViewTextBoxColumn();
             cLabel.HeaderText = "標籤名稱";
             cLabel.ReadOnly = true;
-            cLabel.FillWeight = 38;
-            cLabel.MinimumWidth = (int)Math.Round(170 * Theme.Scale);
+            cLabel.FillWeight = 10;
+            cLabel.MinimumWidth = (int)Math.Round(150 * Theme.Scale);
             DataGridViewTextBoxColumn cText = new DataGridViewTextBoxColumn();
             cText.HeaderText = "顯示內容";
             cText.ReadOnly = true;
-            cText.FillWeight = 62;
+            cText.FillWeight = 90;
             cText.MinimumWidth = (int)Math.Round(240 * Theme.Scale);
+            cText.DefaultCellStyle.WrapMode = DataGridViewTriState.True; // 長內容（如 CPU 名稱）自動換行，不截斷
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            grid.RowTemplate.MinimumHeight = (int)Math.Round(40 * Theme.Scale);
             grid.Columns.Add(cEn);
             grid.Columns.Add(cLabel);
             grid.Columns.Add(cText);
