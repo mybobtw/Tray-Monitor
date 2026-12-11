@@ -302,6 +302,7 @@ namespace TrayMonitor
                 CustomItem ci = grid.Rows[e.RowIndex].Tag as CustomItem;
                 if (ci != null) ci.Enabled = Convert.ToBoolean(grid.Rows[e.RowIndex].Cells[0].Value);
             };
+            EnableRowDrag();
             grid.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e)
             {
                 if (e.RowIndex >= 0 && e.ColumnIndex != 0) EditSelected();
@@ -336,7 +337,7 @@ namespace TrayMonitor
             inner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             inner.Controls.Add(grid, 0, 0);
             inner.Controls.Add(btns, 0, 1);
-            CardPanel card2 = NewCard("顯示項目（可從下拉選單選擇資料，或自訂文字）", inner, false);
+            CardPanel card2 = NewCard("顯示項目（下拉選擇資料或自訂文字；可拖曳列調整順序）", inner, false);
 
             TableLayoutPanel st = Stack();
             st.AutoScroll = false;
@@ -395,6 +396,50 @@ namespace TrayMonitor
                 FillGrid();
                 SelectRow(idx);
             }
+        }
+
+        // 以滑鼠拖曳整列調整順序
+        private void EnableRowDrag()
+        {
+            grid.AllowDrop = true;
+            Point down = Point.Empty;
+            int fromRow = -1;
+            grid.MouseDown += delegate(object s, MouseEventArgs e)
+            {
+                DataGridView.HitTestInfo h = grid.HitTest(e.X, e.Y);
+                fromRow = (e.Button == MouseButtons.Left) ? h.RowIndex : -1;
+                down = e.Location;
+            };
+            grid.MouseMove += delegate(object s, MouseEventArgs e)
+            {
+                if (fromRow < 0 || (e.Button & MouseButtons.Left) == 0) return;
+                if (Math.Abs(e.X - down.X) < SystemInformation.DragSize.Width &&
+                    Math.Abs(e.Y - down.Y) < SystemInformation.DragSize.Height) return;
+                int r = fromRow;
+                fromRow = -1;
+                grid.ClearSelection();
+                grid.Rows[r].Selected = true;
+                grid.DoDragDrop(grid.Rows[r].Tag, DragDropEffects.Move);
+            };
+            grid.MouseUp += delegate { fromRow = -1; };
+            grid.DragOver += delegate(object s, DragEventArgs e)
+            {
+                e.Effect = e.Data.GetDataPresent(typeof(CustomItem)) ? DragDropEffects.Move : DragDropEffects.None;
+            };
+            grid.DragDrop += delegate(object s, DragEventArgs e)
+            {
+                CustomItem ci = e.Data.GetData(typeof(CustomItem)) as CustomItem;
+                if (ci == null) return;
+                Point p = grid.PointToClient(new Point(e.X, e.Y));
+                int to = grid.HitTest(p.X, p.Y).RowIndex;
+                if (to < 0) to = work.Items.Count - 1; // 放到空白處 = 移到最後
+                int from = work.Items.IndexOf(ci);
+                if (from < 0 || from == to) return;
+                work.Items.RemoveAt(from);
+                work.Items.Insert(to, ci);
+                FillGrid();
+                SelectRow(to);
+            };
         }
 
         // 調整顯示順序：桌面卡片依清單由上到下顯示
