@@ -85,7 +85,7 @@ namespace TrayMonitor
             X = 0;
             Y = 0;
             FontName = DefaultFont;
-            FontSize = 16;
+            FontSize = 10;
             TextColor = Color.White.ToArgb();
             Shadow = true;
             BoxEnabled = true;

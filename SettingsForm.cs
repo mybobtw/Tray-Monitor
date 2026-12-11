@@ -563,7 +563,7 @@ namespace TrayMonitor
             f1.Controls.Add(cboFont);
             f1.Controls.Add(Ui.MakeLabel("大小："));
             f1.Controls.Add(nudSize);
-            f1.Controls.Add(Ui.MakeLabel("pt"));
+            f1.Controls.Add(Ui.MakeLabel("px"));
             FlowLayoutPanel c1 = Column();
             c1.Controls.Add(f1);
 
@@ -620,7 +620,7 @@ namespace TrayMonitor
             c3.Controls.Add(Note("提示：在純白或純黑桌布上，建議開啟底框或文字陰影以確保清晰可讀。"));
 
             TableLayoutPanel st = Stack();
-            StackAdd(st, NewCard("字型與文字（電腦名稱以粗體顯示此大小，其餘依比例縮小）", c1, true), false);
+            StackAdd(st, NewCard("字型與文字（所有顯示列統一此大小）", c1, true), false);
             StackAdd(st, NewCard("卡片底框", c3, true), false);
             page.Controls.Add(st);
             return page;

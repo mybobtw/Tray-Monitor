@@ -180,7 +180,7 @@ namespace TrayMonitor
 
             float dpi = CurrentDpi();
             float s = dpi / 96f;
-            float basePx = cfg.FontSize * dpi / 72f;          // 電腦名稱：基準大小（預設 16pt）
+            float basePx = cfg.FontSize * s;                // 所有列統一大小（單位 px，預設 10）
             int pad = (int)Math.Round(basePx * 0.9);
             int gap = (int)Math.Round(basePx * 0.35);
             int barW = (int)Math.Round(4 * s);                 // 左側色條 4px
@@ -189,9 +189,9 @@ namespace TrayMonitor
             float labelGap = basePx * 0.35f;
 
             using (Font fHost = new Font(cfg.FontName, basePx, FontStyle.Bold, GraphicsUnit.Pixel))
-            using (Font fLabel = new Font(cfg.FontName, basePx * 0.72f, FontStyle.Regular, GraphicsUnit.Pixel))
-            using (Font fVal = new Font(cfg.FontName, basePx * 0.86f, FontStyle.Regular, GraphicsUnit.Pixel))
-            using (Font fIp = new Font("Consolas", basePx * 0.9f, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (Font fLabel = new Font(cfg.FontName, basePx, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (Font fVal = new Font(cfg.FontName, basePx, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (Font fIp = new Font("Consolas", basePx, FontStyle.Regular, GraphicsUnit.Pixel))
             using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
             {
                 sf.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces;
