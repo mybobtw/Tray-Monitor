@@ -313,6 +313,10 @@ namespace TrayMonitor
             add.Click += delegate { AddItem(); };
             edit.Click += delegate { EditSelected(); };
             del.Click += delegate { DeleteSelected(); };
+            Button up = Ui.MakeButton("▲ 上移", Ui.GridColor);
+            Button down = Ui.MakeButton("▼ 下移", Ui.GridColor);
+            up.Click += delegate { MoveSelected(-1); };
+            down.Click += delegate { MoveSelected(1); };
             FlowLayoutPanel btns = new FlowLayoutPanel();
             btns.AutoSize = true;
             btns.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -321,6 +325,8 @@ namespace TrayMonitor
             btns.Controls.Add(add);
             btns.Controls.Add(edit);
             btns.Controls.Add(del);
+            btns.Controls.Add(up);
+            btns.Controls.Add(down);
 
             TableLayoutPanel inner = new TableLayoutPanel();
             inner.ColumnCount = 1;
@@ -389,6 +395,20 @@ namespace TrayMonitor
                 FillGrid();
                 SelectRow(idx);
             }
+        }
+
+        // 調整顯示順序：桌面卡片依清單由上到下顯示
+        private void MoveSelected(int delta)
+        {
+            CustomItem ci = SelectedCustom("排序");
+            if (ci == null) return;
+            int i = work.Items.IndexOf(ci);
+            int j = i + delta;
+            if (j < 0 || j >= work.Items.Count) return;
+            work.Items.RemoveAt(i);
+            work.Items.Insert(j, ci);
+            FillGrid();
+            SelectRow(j);
         }
 
         private void DeleteSelected()
