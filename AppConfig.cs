@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Runtime.Serialization;
+using System.Text;
+using System.Xml;
+
+namespace TrayMonitor
+{
+    // 自訂顯示項目（標籤 + 內容）
+    [DataContract(Name = "Item", Namespace = "")]
+    public sealed class CustomItem
+    {
+        [DataMember(Order = 1)] public string Label;
+        [DataMember(Order = 2)] public string Text;
+        [DataMember(Order = 3)] public bool Enabled;
+
+        public CustomItem() { Enabled = true; }
+
+        public CustomItem(string label, string text)
+        {
+            Label = label;
+            Text = text;
+            Enabled = true;
+        }
+
+        public CustomItem Clone() { return (CustomItem)MemberwiseClone(); }
+    }
+
+    // 設定檔內容（以 config.xml 儲存）
+    [DataContract(Name = "Config", Namespace = "")]
+    public sealed class AppConfig
+    {
+        public const string DefaultFont = "Microsoft JhengHei UI";
+
+        [DataMember(Order = 1)] public bool OverlayVisible;
+        [DataMember(Order = 2)] public bool Locked;
+        [DataMember(Order = 3)] public bool HasPosition;
+        [DataMember(Order = 4)] public int X;
+        [DataMember(Order = 5)] public int Y;
+        [DataMember(Order = 6)] public string FontName;
+        [DataMember(Order = 7)] public int FontSize;
+        [DataMember(Order = 8)] public int TextColor;   // ARGB
+        [DataMember(Order = 9)] public bool Shadow;
+        [DataMember(Order = 10)] public bool BoxEnabled;
+        [DataMember(Order = 11)] public int BoxColor;   // ARGB
+        [DataMember(Order = 12)] public int BoxOpacity; // 0 ~ 100
+        [DataMember(Order = 13)] public int RefreshSeconds;
+        [DataMember(Order = 14)] public bool ShowHostname;
+        [DataMember(Order = 15)] public bool ShowIp;
+        [DataMember(Order = 16)] public List<CustomItem> Items;
+        [DataMember(Order = 17)] public bool AutoStart;
+        // 儲存位置當下的虛擬螢幕範圍（解析度改變時用來換算位置）
+        [DataMember(Order = 18)] public int ScreenLeft;
+        [DataMember(Order = 19)] public int ScreenTop;
+        [DataMember(Order = 20)] public int ScreenWidth;
+        [DataMember(Order = 21)] public int ScreenHeight;
+        [DataMember(Order = 22)] public bool ShowOs;
+
+        public AppConfig() { SetDefaults(); }
+
+        // DataContractSerializer 不會執行建構函式，反序列化前先套用預設值
+        [OnDeserializing]
+        private void OnDeserializing(StreamingContext context) { SetDefaults(); }
+
+        public void SetDefaults()
+        {
+            OverlayVisible = true;
+            Locked = false;
+            HasPosition = false;
+            X = 0;
+            Y = 0;
+            FontName = DefaultFont;
+            FontSize = 16;
+            TextColor = Color.White.ToArgb();
+            Shadow = true;
+            BoxEnabled = true;
+            BoxColor = ColorTranslator.FromHtml("#1E222A").ToArgb(); // 深石板灰
+            BoxOpacity = 80;
+            RefreshSeconds = 30;
+            ShowHostname = true;
+            ShowIp = true;
+            ShowOs = true;
+            Items = new List<CustomItem>();
+            AutoStart = false;
+        }
+
+        public void Normalize()
+        {
+            if (string.IsNullOrEmpty(FontName)) FontName = DefaultFont;
+            FontSize = Math.Max(6, Math.Min(96, FontSize));
+            BoxOpacity = Math.Max(0, Math.Min(100, BoxOpacity));
+            RefreshSeconds = Math.Max(5, Math.Min(3600, RefreshSeconds));
+            if (Items == null) Items = new List<CustomItem>();
+        }
+
+        public AppConfig Clone()
+        {
+            AppConfig c = (AppConfig)MemberwiseClone();
+            c.Items = new List<CustomItem>();
+            foreach (CustomItem it in Items) c.Items.Add(it.Clone());
+            return c;
+        }
+    }
+
+    // 讀寫 config.xml（僅使用 .NET Framework 內建的 DataContractSerializer）
+    internal static class ConfigStore
+    {
+        public static string ConfigPath
+        {
+            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.xml"); }
+        }
+
+        public static AppConfig Load()
+        {
+            try
+            {
+                if (File.Exists(ConfigPath))
+                {
+                    using (FileStream fs = File.OpenRead(ConfigPath))
+                    {
+                        DataContractSerializer ser = new DataContractSerializer(typeof(AppConfig));
+                        AppConfig c = (AppConfig)ser.ReadObject(fs);
+                        c.Normalize();
+                        return c;
+                    }
+                }
+            }
+            catch
+            {
+                // 檔案毀損時使用預設值
+            }
+            return new AppConfig();
+        }
+
+        public static bool Save(AppConfig cfg)
+        {
+            try
+            {
+                using (FileStream fs = File.Create(ConfigPath))
+                using (XmlWriter w = XmlWriter.Create(fs, new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) }))
+                {
+                    DataContractSerializer ser = new DataContractSerializer(typeof(AppConfig));
+                    ser.WriteObject(w, cfg);
+                    w.Flush();
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+}

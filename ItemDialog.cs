@@ -1,0 +1,89 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace TrayMonitor
+{
+    // 新增 / 修改自訂顯示項目的對話框
+    internal sealed class ItemDialog : Form
+    {
+        private readonly TextBox txtLabel = new TextBox();
+        private readonly TextBox txtText = new TextBox();
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.RoundWindow(Handle);
+        }
+
+        public string ItemLabel { get { return txtLabel.Text.Trim(); } }
+        public string ItemText { get { return txtText.Text.Trim(); } }
+
+        public ItemDialog(bool isEdit, string label, string text)
+        {
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            Font = Ui.BaseFont();
+            Text = isEdit ? "修改顯示項目" : "新增顯示項目";
+            Icon = Ui.AppIcon(SystemInformation.IconSize);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Padding = new Padding(16);
+            BackColor = Theme.WindowBack;
+
+            txtLabel.Width = 400;
+            txtLabel.MaxLength = 20;
+            txtLabel.Text = label ?? "";
+            txtLabel.Margin = new Padding(4, 6, 4, 6);
+            txtLabel.BorderStyle = BorderStyle.FixedSingle;
+            txtText.BorderStyle = BorderStyle.FixedSingle;
+            txtText.Width = 400;
+            txtText.MaxLength = 30;
+            txtText.Text = text ?? "";
+            txtText.Margin = new Padding(4, 6, 4, 6);
+
+            Button ok = Ui.MakeButton(isEdit ? "修改" : "新增", isEdit ? Ui.EditColor : Ui.AddColor);
+            Button cancel = Ui.MakeButton("取消", Ui.GrayColor);
+            ok.Click += delegate
+            {
+                if (ItemLabel.Length == 0 && ItemText.Length == 0)
+                {
+                    MessageBox.Show(this, "請至少輸入標籤名稱或顯示內容。", "提醒",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                DialogResult = DialogResult.OK;
+            };
+            cancel.Click += delegate { DialogResult = DialogResult.Cancel; };
+
+            FlowLayoutPanel buttons = new FlowLayoutPanel();
+            buttons.AutoSize = true;
+            buttons.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            buttons.FlowDirection = FlowDirection.RightToLeft;
+            buttons.Dock = DockStyle.Fill;
+            buttons.Controls.Add(cancel);
+            buttons.Controls.Add(ok);
+
+            TableLayoutPanel t = new TableLayoutPanel();
+            t.AutoSize = true;
+            t.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            t.ColumnCount = 2;
+            t.RowCount = 3;
+            t.Controls.Add(Ui.MakeLabel("標籤名稱："), 0, 0);
+            t.Controls.Add(txtLabel, 1, 0);
+            t.Controls.Add(Ui.MakeLabel("顯示內容："), 0, 1);
+            t.Controls.Add(txtText, 1, 1);
+            t.Controls.Add(buttons, 0, 2);
+            t.SetColumnSpan(buttons, 2);
+            Controls.Add(t);
+
+            AcceptButton = ok;
+            CancelButton = cancel;
+        }
+    }
+}
