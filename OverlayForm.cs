@@ -191,7 +191,7 @@ namespace TrayMonitor
             using (Font fHost = new Font(cfg.FontName, basePx, FontStyle.Bold, GraphicsUnit.Pixel))
             using (Font fLabel = new Font(cfg.FontName, basePx, FontStyle.Regular, GraphicsUnit.Pixel))
             using (Font fVal = new Font(cfg.FontName, basePx, FontStyle.Regular, GraphicsUnit.Pixel))
-            using (Font fIp = new Font("Consolas", basePx, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (Font fIp = new Font(cfg.FontName, basePx, FontStyle.Regular, GraphicsUnit.Pixel))
             using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
             {
                 sf.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces;
