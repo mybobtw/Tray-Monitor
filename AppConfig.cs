@@ -114,6 +114,9 @@ namespace TrayMonitor
                 CustomItem h = new CustomItem("host", "電腦名稱", ""); h.Enabled = ShowHostname;
                 CustomItem p = new CustomItem("ip", "IP 位址", ""); p.Enabled = ShowIp;
                 CustomItem o = new CustomItem("os", "作業系統", ""); o.Enabled = ShowOs;
+                CustomItem c = new CustomItem("cpu", "CPU", "");
+                CustomItem m = new CustomItem("ram", "記憶體", "");
+                Items.Insert(0, m); Items.Insert(0, c);
                 Items.Insert(0, o); Items.Insert(0, p); Items.Insert(0, h);
                 Migrated = true;
             }
