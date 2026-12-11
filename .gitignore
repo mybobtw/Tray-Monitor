@@ -1,3 +1,4 @@
 TrayMonitor.exe
 config.xml
 *.png
+!logo.png
