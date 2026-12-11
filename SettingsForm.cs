@@ -16,8 +16,7 @@ namespace TrayMonitor
         private Timer clock;
 
         // 顯示項目
-        private ToggleSwitch togHost, togIp, togOs;
-        private DataGridView grid;
+                private DataGridView grid;
         private NumericUpDown nudRefresh;
 
         // 位置
@@ -263,23 +262,14 @@ namespace TrayMonitor
             TabPage page = NewPage("顯示項目");
 
             // 卡片 1：內建項目與重新整理
-            togHost = NewToggle("顯示電腦名稱（Hostname）");
-            togIp = NewToggle("顯示本機 IPv4 位址");
-            togOs = NewToggle("顯示作業系統版本");
-            togOs.CheckedChanged += delegate { if (!syncing) work.ShowOs = togOs.Checked; };
-            togHost.CheckedChanged += delegate { if (!syncing) work.ShowHostname = togHost.Checked; };
-            togIp.CheckedChanged += delegate { if (!syncing) work.ShowIp = togIp.Checked; };
             nudRefresh = MakeNud(5, 3600, 90);
             FlowLayoutPanel refresh = Row();
             refresh.Controls.Add(Ui.MakeLabel("自動重新整理間隔："));
             refresh.Controls.Add(nudRefresh);
             refresh.Controls.Add(Ui.MakeLabel("秒（5 ~ 3600）"));
             FlowLayoutPanel c1 = Column();
-            c1.Controls.Add(togHost);
-            c1.Controls.Add(togIp);
-            c1.Controls.Add(togOs);
             c1.Controls.Add(refresh);
-            CardPanel card1 = NewCard("內建項目", c1, true);
+            CardPanel card1 = NewCard("更新設定", c1, true);
 
             // 卡片 2：自訂項目表格 + 新增 / 修改 / 刪除
             grid = new DataGridView();
@@ -340,7 +330,7 @@ namespace TrayMonitor
             inner.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             inner.Controls.Add(grid, 0, 0);
             inner.Controls.Add(btns, 0, 1);
-            CardPanel card2 = NewCard("自訂顯示項目（部門、資產編號、備註…）", inner, false);
+            CardPanel card2 = NewCard("顯示項目（可從下拉選單選擇資料，或自訂文字）", inner, false);
 
             TableLayoutPanel st = Stack();
             st.AutoScroll = false;
@@ -356,7 +346,7 @@ namespace TrayMonitor
             grid.Rows.Clear();
             foreach (CustomItem ci in work.Items)
             {
-                int i = grid.Rows.Add(ci.Enabled, ci.Label ?? "", ci.Text ?? "");
+                int i = grid.Rows.Add(ci.Enabled, ci.Label ?? "", SysInfo.Find(ci.Source).Key == SysInfo.Custom ? (ci.Text ?? "") : "（自動）" + SysInfo.Get(ci.Source));
                 grid.Rows[i].Tag = ci;
             }
             grid.ClearSelection();
@@ -376,10 +366,10 @@ namespace TrayMonitor
 
         private void AddItem()
         {
-            using (ItemDialog dlg = new ItemDialog(false, "", ""))
+            using (ItemDialog dlg = new ItemDialog(false, SysInfo.Custom, "", ""))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                work.Items.Add(new CustomItem(dlg.ItemLabel, dlg.ItemText));
+                work.Items.Add(new CustomItem(dlg.ItemSource, dlg.ItemLabel, dlg.ItemText));
                 FillGrid();
                 SelectRow(grid.Rows.Count - 1);
             }
@@ -390,9 +380,10 @@ namespace TrayMonitor
             CustomItem ci = SelectedCustom("修改");
             if (ci == null) return;
             int idx = work.Items.IndexOf(ci);
-            using (ItemDialog dlg = new ItemDialog(true, ci.Label, ci.Text))
+            using (ItemDialog dlg = new ItemDialog(true, ci.Source, ci.Label, ci.Text))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                ci.Source = dlg.ItemSource;
                 ci.Label = dlg.ItemLabel;
                 ci.Text = dlg.ItemText;
                 FillGrid();
@@ -703,9 +694,6 @@ namespace TrayMonitor
         {
             syncing = true;
             FillGrid();
-            togHost.Checked = work.ShowHostname;
-            togIp.Checked = work.ShowIp;
-            togOs.Checked = work.ShowOs;
             SetNud(nudRefresh, work.RefreshSeconds);
             SetNud(nudX, app.Overlay.Left);
             SetNud(nudY, app.Overlay.Top);

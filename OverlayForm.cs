@@ -144,20 +144,23 @@ namespace TrayMonitor
         private void BuildLines()
         {
             lines.Clear();
-            if (cfg.ShowHostname) lines.Add(new string[] { "電腦名稱", Environment.MachineName, "host" });
-            if (cfg.ShowIp)
-            {
-                string ip = NetInfo.GetIPv4();
-                lines.Add(new string[] { "IP 位址", ip ?? NetInfo.NoNetwork, ip == null ? "ipoff" : "ip" });
-            }
-            if (cfg.ShowOs) lines.Add(new string[] { "作業系統", EnvCheck.GetOsName(), "custom" });
             foreach (CustomItem it in cfg.Items)
             {
                 if (!it.Enabled) continue;
                 string label = it.Label ?? "";
-                string text = it.Text ?? "";
-                if (label.Length == 0 && text.Length == 0) continue;
-                lines.Add(new string[] { label, text, "custom" });
+                string src = string.IsNullOrEmpty(it.Source) ? SysInfo.Custom : it.Source;
+                if (src == SysInfo.Custom)
+                {
+                    string text = it.Text ?? "";
+                    if (label.Length == 0 && text.Length == 0) continue;
+                    lines.Add(new string[] { label, text, "custom" });
+                }
+                else if (src == "ip")
+                {
+                    string ip = NetInfo.GetIPv4();
+                    lines.Add(new string[] { label, ip ?? NetInfo.NoNetwork, ip == null ? "ipoff" : "ip" });
+                }
+                else lines.Add(new string[] { label, SysInfo.Get(src), src == "host" ? "host" : "custom" });
             }
             if (lines.Count == 0) lines.Add(new string[] { "", "（未選擇任何顯示項目）", "custom" });
         }

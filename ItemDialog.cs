@@ -9,6 +9,9 @@ namespace TrayMonitor
     {
         private readonly TextBox txtLabel = new TextBox();
         private readonly TextBox txtText = new TextBox();
+        private readonly ComboBox cboSource = new ComboBox();
+        private string customText = "";
+        private string lastSource;
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -17,9 +20,10 @@ namespace TrayMonitor
         }
 
         public string ItemLabel { get { return txtLabel.Text.Trim(); } }
-        public string ItemText { get { return txtText.Text.Trim(); } }
+        public string ItemSource { get { return ((SourceInfo)cboSource.SelectedItem).Key; } }
+        public string ItemText { get { return ItemSource == SysInfo.Custom ? txtText.Text.Trim() : ""; } }
 
-        public ItemDialog(bool isEdit, string label, string text)
+        public ItemDialog(bool isEdit, string source, string label, string text)
         {
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -36,22 +40,32 @@ namespace TrayMonitor
             Padding = new Padding(16);
             BackColor = Theme.WindowBack;
 
-            txtLabel.Width = 400;
+            txtLabel.Width = 560;
             txtLabel.MaxLength = 20;
             txtLabel.Text = label ?? "";
             txtLabel.Margin = new Padding(4, 6, 4, 6);
             txtLabel.BorderStyle = BorderStyle.FixedSingle;
             txtText.BorderStyle = BorderStyle.FixedSingle;
-            txtText.Width = 400;
+            txtText.Width = 560;
             txtText.MaxLength = 30;
             txtText.Text = text ?? "";
             txtText.Margin = new Padding(4, 6, 4, 6);
+
+            cboSource.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboSource.Width = 560;
+            cboSource.Margin = new Padding(4, 6, 4, 6);
+            foreach (SourceInfo s in SysInfo.Sources) cboSource.Items.Add(s);
+            customText = text ?? "";
+            lastSource = SysInfo.Find(source).Key;
+            cboSource.SelectedItem = SysInfo.Find(source);
+            cboSource.SelectedIndexChanged += delegate { SourceChanged(); };
+            ApplySource(false);
 
             Button ok = Ui.MakeButton(isEdit ? "修改" : "新增", isEdit ? Ui.EditColor : Ui.AddColor);
             Button cancel = Ui.MakeButton("取消", Ui.GrayColor);
             ok.Click += delegate
             {
-                if (ItemLabel.Length == 0 && ItemText.Length == 0)
+                if (ItemSource == SysInfo.Custom && ItemLabel.Length == 0 && ItemText.Length == 0)
                 {
                     MessageBox.Show(this, "請至少輸入標籤名稱或顯示內容。", "提醒",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -73,17 +87,41 @@ namespace TrayMonitor
             t.AutoSize = true;
             t.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             t.ColumnCount = 2;
-            t.RowCount = 3;
-            t.Controls.Add(Ui.MakeLabel("標籤名稱："), 0, 0);
-            t.Controls.Add(txtLabel, 1, 0);
-            t.Controls.Add(Ui.MakeLabel("顯示內容："), 0, 1);
-            t.Controls.Add(txtText, 1, 1);
-            t.Controls.Add(buttons, 0, 2);
+            t.RowCount = 4;
+            t.Controls.Add(Ui.MakeLabel("資料項目："), 0, 0);
+            t.Controls.Add(cboSource, 1, 0);
+            t.Controls.Add(Ui.MakeLabel("標籤名稱："), 0, 1);
+            t.Controls.Add(txtLabel, 1, 1);
+            t.Controls.Add(Ui.MakeLabel("顯示內容："), 0, 2);
+            t.Controls.Add(txtText, 1, 2);
+            t.Controls.Add(buttons, 0, 3);
             t.SetColumnSpan(buttons, 2);
             Controls.Add(t);
 
             AcceptButton = ok;
             CancelButton = cancel;
+        }
+
+        // 切換資料項目：標籤若為空或仍是舊項目的預設名稱，自動換成新項目的預設名稱
+        private void SourceChanged()
+        {
+            string cur = txtLabel.Text.Trim();
+            if (lastSource == SysInfo.Custom) customText = txtText.Text;
+            if (cur.Length == 0 || cur == SysInfo.DefaultLabel(lastSource))
+                txtLabel.Text = SysInfo.DefaultLabel(ItemSource);
+            lastSource = ItemSource;
+            ApplySource(true);
+        }
+
+        // 自訂文字可輸入內容；其他項目由程式自動取得，內容欄僅顯示目前的值
+        private void ApplySource(bool changed)
+        {
+            bool custom = ItemSource == SysInfo.Custom;
+            txtText.ReadOnly = !custom;
+            txtText.Multiline = !custom;
+            txtText.Height = custom ? txtLabel.Height : (int)(txtLabel.Height * 1.9);
+            txtText.BackColor = custom ? SystemColors.Window : Theme.WindowBack;
+            txtText.Text = custom ? customText : SysInfo.Get(ItemSource);
         }
     }
 }

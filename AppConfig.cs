@@ -15,11 +15,22 @@ namespace TrayMonitor
         [DataMember(Order = 1)] public string Label;
         [DataMember(Order = 2)] public string Text;
         [DataMember(Order = 3)] public bool Enabled;
+        // 資料來源（SysInfo 的 key）；custom 表示使用 Text 的自訂文字
+        [DataMember(Order = 4)] public string Source;
 
-        public CustomItem() { Enabled = true; }
+        public CustomItem() { Enabled = true; Source = "custom"; }
+
+        public CustomItem(string source, string label, string text)
+        {
+            Source = source;
+            Label = label;
+            Text = text;
+            Enabled = true;
+        }
 
         public CustomItem(string label, string text)
         {
+            Source = "custom";
             Label = label;
             Text = text;
             Enabled = true;
@@ -57,8 +68,10 @@ namespace TrayMonitor
         [DataMember(Order = 20)] public int ScreenWidth;
         [DataMember(Order = 21)] public int ScreenHeight;
         [DataMember(Order = 22)] public bool ShowOs;
+        // 舊版（內建三項開關）設定是否已轉成項目清單
+        [DataMember(Order = 23)] public bool Migrated;
 
-        public AppConfig() { SetDefaults(); }
+        public AppConfig() { SetDefaults(); Normalize(); }
 
         // DataContractSerializer 不會執行建構函式，反序列化前先套用預設值
         [OnDeserializing]
@@ -84,6 +97,7 @@ namespace TrayMonitor
             ShowOs = true;
             Items = new List<CustomItem>();
             AutoStart = false;
+            Migrated = false;
         }
 
         public void Normalize()
@@ -93,6 +107,16 @@ namespace TrayMonitor
             BoxOpacity = Math.Max(0, Math.Min(100, BoxOpacity));
             RefreshSeconds = Math.Max(5, Math.Min(3600, RefreshSeconds));
             if (Items == null) Items = new List<CustomItem>();
+            foreach (CustomItem it in Items) if (string.IsNullOrEmpty(it.Source)) it.Source = "custom";
+            if (!Migrated)
+            {
+                // 舊版的電腦名稱 / IP / 作業系統開關，轉成項目清單最前面三項
+                CustomItem h = new CustomItem("host", "電腦名稱", ""); h.Enabled = ShowHostname;
+                CustomItem p = new CustomItem("ip", "IP 位址", ""); p.Enabled = ShowIp;
+                CustomItem o = new CustomItem("os", "作業系統", ""); o.Enabled = ShowOs;
+                Items.Insert(0, o); Items.Insert(0, p); Items.Insert(0, h);
+                Migrated = true;
+            }
         }
 
         public AppConfig Clone()

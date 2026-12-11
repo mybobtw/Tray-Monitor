@@ -53,6 +53,7 @@
     <Compile Include="NetInfo.cs" />
     <Compile Include="OverlayForm.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="SysInfo.cs" />
     <Compile Include="SettingsForm.cs" />
     <Compile Include="TrayApp.cs" />
     <Compile Include="Ui.cs" />

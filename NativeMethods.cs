@@ -67,6 +67,16 @@ namespace TrayMonitor
         [DllImport("user32.dll")]
         public static extern bool SetProcessDPIAware();
 
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MEMORYSTATUSEX
+        {
+            public uint dwLength, dwMemoryLoad;
+            public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+        }
+
+        [DllImport("kernel32.dll")]
+        public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+
         // 每螢幕 DPI 感知（僅用於懸浮顯示視窗所在的執行緒；Windows 10 1607 以上）
         public const int WM_DPICHANGED = 0x02E0;
         public static readonly IntPtr DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = new IntPtr(-4);
