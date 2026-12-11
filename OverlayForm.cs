@@ -180,7 +180,7 @@ namespace TrayMonitor
 
             float dpi = CurrentDpi();
             float s = dpi / 96f;
-            float basePx = cfg.FontSize * s;                // 所有列統一大小（單位 px，預設 10）
+            float basePx = cfg.FontSize * s;                // 所有列統一大小（單位 px，預設 18）
             int pad = (int)Math.Round(basePx * 0.9);
             int gap = (int)Math.Round(basePx * 0.35);
             int barW = (int)Math.Round(4 * s);                 // 左側色條 4px
