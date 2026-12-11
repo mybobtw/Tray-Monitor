@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -23,7 +24,7 @@ namespace TrayMonitor
         public string ItemSource { get { return ((SourceInfo)cboSource.SelectedItem).Key; } }
         public string ItemText { get { return ItemSource == SysInfo.Custom ? txtText.Text.Trim() : ""; } }
 
-        public ItemDialog(bool isEdit, string source, string label, string text)
+        public ItemDialog(bool isEdit, string source, string label, string text, ICollection<string> usedSources)
         {
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -54,7 +55,11 @@ namespace TrayMonitor
             cboSource.DropDownStyle = ComboBoxStyle.DropDownList;
             cboSource.Width = 560;
             cboSource.Margin = new Padding(4, 6, 4, 6);
-            foreach (SourceInfo s in SysInfo.Sources) cboSource.Items.Add(s);
+            // 已經在清單中的資料項目不再出現在下拉選單（自訂文字可重複；修改時保留自己目前的項目）
+            string cur = SysInfo.Find(source).Key;
+            foreach (SourceInfo s in SysInfo.Sources)
+                if (s.Key == SysInfo.Custom || s.Key == cur || usedSources == null || !usedSources.Contains(s.Key))
+                    cboSource.Items.Add(s);
             customText = text ?? "";
             lastSource = SysInfo.Find(source).Key;
             cboSource.SelectedItem = SysInfo.Find(source);

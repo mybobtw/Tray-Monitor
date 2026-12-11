@@ -374,9 +374,18 @@ namespace TrayMonitor
             return grid.SelectedRows[0].Tag as CustomItem;
         }
 
+        // 清單中已使用的資料來源（排除指定項目本身）
+        private HashSet<string> UsedSources(CustomItem except)
+        {
+            HashSet<string> used = new HashSet<string>();
+            foreach (CustomItem it in work.Items)
+                if (it != except && !string.IsNullOrEmpty(it.Source)) used.Add(it.Source);
+            return used;
+        }
+
         private void AddItem()
         {
-            using (ItemDialog dlg = new ItemDialog(false, SysInfo.Custom, "", ""))
+            using (ItemDialog dlg = new ItemDialog(false, SysInfo.Custom, "", "", UsedSources(null)))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 work.Items.Add(new CustomItem(dlg.ItemSource, dlg.ItemLabel, dlg.ItemText));
@@ -390,7 +399,7 @@ namespace TrayMonitor
             CustomItem ci = SelectedCustom("修改");
             if (ci == null) return;
             int idx = work.Items.IndexOf(ci);
-            using (ItemDialog dlg = new ItemDialog(true, ci.Source, ci.Label, ci.Text))
+            using (ItemDialog dlg = new ItemDialog(true, ci.Source, ci.Label, ci.Text, UsedSources(ci)))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 ci.Source = dlg.ItemSource;
