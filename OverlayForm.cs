@@ -155,6 +155,12 @@ namespace TrayMonitor
                     if (label.Length == 0 && text.Length == 0) continue;
                     lines.Add(new string[] { label, text, "custom" });
                 }
+                else if (src == "hdd")
+                {
+                    // 每顆固定硬碟一列：標籤後面加上磁碟代號
+                    foreach (string[] d in SysInfo.Disks())
+                        lines.Add(new string[] { label + " " + d[0].TrimEnd(':'), d[1], "custom" });
+                }
                 else if (src == "ip")
                 {
                     string ip = NetInfo.GetIPv4();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -25,7 +26,7 @@ namespace TrayMonitor
             new SourceInfo("os", "作業系統"),
             new SourceInfo("cpu", "CPU"),
             new SourceInfo("ram", "RAM"),
-            new SourceInfo("hdd", "硬碟（系統磁碟）"),
+            new SourceInfo("hdd", "硬碟（所有固定磁碟）"),
             new SourceInfo("user", "使用者名稱"),
             new SourceInfo(Custom, "自訂文字")
         };
@@ -104,13 +105,30 @@ namespace TrayMonitor
             return string.Format("已用 {0:0.0} / {1:0.0} GB（{2}%）", used, total, (int)Math.Round(used / total * 100));
         }
 
+        // 所有固定式硬碟（磁碟機）：[0] 磁碟代號（如 C:）、[1] 用量文字
+        public static List<string[]> Disks()
+        {
+            List<string[]> r = new List<string[]>();
+            foreach (DriveInfo d in DriveInfo.GetDrives())
+            {
+                try
+                {
+                    if (d.DriveType != DriveType.Fixed || !d.IsReady) continue;
+                    double total = d.TotalSize / 1073741824.0;
+                    double used = (d.TotalSize - d.TotalFreeSpace) / 1073741824.0;
+                    r.Add(new string[] { d.Name.Substring(0, 2),
+                        string.Format("已用 {0:0} / {1:0} GB（{2}%）", used, total, (int)Math.Round(used / total * 100)) });
+                }
+                catch { }
+            }
+            return r;
+        }
+
         private static string Hdd()
         {
-            string root = Path.GetPathRoot(Environment.SystemDirectory);
-            DriveInfo d = new DriveInfo(root);
-            double total = d.TotalSize / 1073741824.0;
-            double used = (d.TotalSize - d.TotalFreeSpace) / 1073741824.0;
-            return string.Format("{0} 已用 {1:0} / {2:0} GB（{3}%）", root.Substring(0, 2), used, total, (int)Math.Round(used / total * 100));
+            List<string> parts = new List<string>();
+            foreach (string[] d in Disks()) parts.Add(d[0] + " " + d[1]);
+            return parts.Count == 0 ? "（找不到硬碟）" : string.Join("\n", parts.ToArray());
         }
     }
 }

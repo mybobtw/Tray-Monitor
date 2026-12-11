@@ -119,9 +119,11 @@ namespace TrayMonitor
             bool custom = ItemSource == SysInfo.Custom;
             txtText.ReadOnly = !custom;
             txtText.Multiline = !custom;
-            txtText.Height = custom ? txtLabel.Height : (int)(txtLabel.Height * 1.9);
+            txtText.ScrollBars = custom ? ScrollBars.None : ScrollBars.Vertical;
             txtText.BackColor = custom ? SystemColors.Window : Theme.WindowBack;
-            txtText.Text = custom ? customText : SysInfo.Get(ItemSource);
+            txtText.Text = custom ? customText : SysInfo.Get(ItemSource).Replace("\n", "\r\n");
+            int n = custom ? 1 : txtText.Text.Split('\n').Length; // 多行（如多顆硬碟）依列數加高
+            txtText.Height = custom ? txtLabel.Height : Math.Max((int)(txtLabel.Height * 1.9), n * (txtText.Font.Height + 4) + 14);
         }
     }
 }
