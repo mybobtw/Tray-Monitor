@@ -70,7 +70,7 @@ namespace TrayMonitor
         public static string RocNow()
         {
             DateTime n = DateTime.Now;
-            return string.Format("民國 {0} 年 {1} 月 {2} 日 {3:HH:mm:ss}", n.Year - 1911, n.Month, n.Day, n);
+            return string.Format("民國 {0} 年 {1} 月 {2} 日 {3:HH:mm}", n.Year - 1911, n.Month, n.Day, n);
         }
 
         public static Color Contrast(Color c)
