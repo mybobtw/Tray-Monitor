@@ -102,11 +102,14 @@ namespace TrayMonitor
 
         private Control BuildBanner()
         {
-            FlowLayoutPanel p = new FlowLayoutPanel();
+            TableLayoutPanel p = new TableLayoutPanel();
             p.Dock = DockStyle.Top;
             p.AutoSize = true;
             p.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            p.WrapContents = false;
+            p.ColumnCount = 2;
+            p.RowCount = 1;
+            p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            p.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             p.Padding = new Padding(20, 12, 20, 12);
             p.BackColor = Theme.Banner;
 
@@ -114,14 +117,16 @@ namespace TrayMonitor
             lblIp.AutoSize = true;
             lblIp.ForeColor = Color.White;
             lblIp.Font = new Font("Microsoft JhengHei UI", 12f, FontStyle.Bold);
-            lblIp.Margin = new Padding(0, 0, 48, 0);
+            lblIp.Margin = new Padding(0);
+            lblIp.Anchor = AnchorStyles.Left;
             lblTime = new Label();
             lblTime.AutoSize = true;
             lblTime.ForeColor = Color.White;
             lblTime.Font = new Font("Microsoft JhengHei UI", 12f, FontStyle.Bold);
             lblTime.Margin = new Padding(0);
-            p.Controls.Add(lblIp);
-            p.Controls.Add(lblTime);
+            lblTime.Anchor = AnchorStyles.Right;
+            p.Controls.Add(lblIp, 0, 0);
+            p.Controls.Add(lblTime, 1, 0);
             return p;
         }
 
