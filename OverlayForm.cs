@@ -226,6 +226,7 @@ namespace TrayMonitor
 
                 float nameW = 0f, colonW = 0f, maxW = 0f;
                 float[] rowH = new float[lines.Count];
+                float[] rowTot = new float[lines.Count];
                 using (Bitmap tmp = new Bitmap(1, 1))
                 using (Graphics mg = Graphics.FromImage(tmp))
                 {
@@ -246,6 +247,7 @@ namespace TrayMonitor
                         float vw = mg.MeasureString(l[1], vf, 10000, sf).Width;
                         float total = (l[0].Length > 0 ? nameW + colonW + labelGap : 0f)
                                     + (l[2] == "ip" || l[2] == "ipoff" ? dotD + dotGap : 0f) + vw;
+                        rowTot[i] = total;
                         if (total > maxW) maxW = total;
                     }
                 }
@@ -254,6 +256,27 @@ namespace TrayMonitor
                 foreach (float rh in rowH) sumH += rh;
                 int w = barW + pad * 2 + (int)Math.Ceiling(maxW) + 2;
                 int h2 = (int)Math.Ceiling(sumH + gap * (lines.Count - 1)) + pad * 2;
+
+                // 右上角 Logo：保持比例縮放到最大邊長；寬度不夠時加寬卡片，避免蓋到文字
+                Image logo = GetLogo();
+                int logoW = 0, logoH = 0;
+                if (logo != null)
+                {
+                    float k = (cfg.LogoSize * s) / Math.Max(logo.Width, logo.Height);
+                    logoW = Math.Max(1, (int)Math.Round(logo.Width * k));
+                    logoH = Math.Max(1, (int)Math.Round(logo.Height * k));
+                    float yy = pad;
+                    for (int i = 0; i < lines.Count; i++)
+                    {
+                        if (yy < pad + logoH)
+                        {
+                            int need = barW + pad + (int)Math.Ceiling(rowTot[i]) + gap * 2 + logoW + pad;
+                            if (need > w) w = need;
+                        }
+                        yy += rowH[i] + gap;
+                    }
+                    if (h2 < logoH + pad * 2) h2 = logoH + pad * 2;
+                }
 
                 using (Bitmap bmp = new Bitmap(w, h2, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
                 using (Graphics g = Graphics.FromImage(bmp))
@@ -321,10 +344,45 @@ namespace TrayMonitor
                         }
                     }
 
+                    if (logo != null)
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.DrawImage(logo, new Rectangle(w - pad - logoW, pad, logoW, logoH));
+                    }
+
                     PushBitmap(bmp);
                 }
             }
             SendToBottom();
+        }
+
+        // ---------- Logo 圖片（快取；路徑或檔案變動時重新載入） ----------
+        private Image logoImg;
+        private string logoKey;
+
+        private Image GetLogo()
+        {
+            if (cfg == null || !cfg.ShowLogo || string.IsNullOrEmpty(cfg.LogoPath)) return null;
+            string path = cfg.LogoPath;
+            try
+            {
+                if (!System.IO.Path.IsPathRooted(path))
+                    path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
+                if (!System.IO.File.Exists(path)) return null;
+                string key = path + "|" + System.IO.File.GetLastWriteTimeUtc(path).Ticks;
+                if (key != logoKey)
+                {
+                    if (logoImg != null) { logoImg.Dispose(); logoImg = null; }
+                    byte[] data = System.IO.File.ReadAllBytes(path); // 不鎖住檔案
+                    using (System.IO.MemoryStream ms = new System.IO.MemoryStream(data))
+                    using (Image tmp = Image.FromStream(ms))
+                        logoImg = new Bitmap(tmp);
+                    logoKey = key;
+                }
+                return logoImg;
+            }
+            catch { logoKey = null; return null; }
         }
 
         // 本視窗目前所在螢幕的 DPI（Windows 10 1607 以上）；無法取得時退回系統 DPI

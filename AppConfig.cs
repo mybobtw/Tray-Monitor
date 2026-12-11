@@ -70,6 +70,10 @@ namespace TrayMonitor
         [DataMember(Order = 22)] public bool ShowOs;
         // 舊版（內建三項開關）設定是否已轉成項目清單
         [DataMember(Order = 23)] public bool Migrated;
+        // 卡片右上角的 Logo 圖片
+        [DataMember(Order = 24)] public bool ShowLogo;
+        [DataMember(Order = 25)] public string LogoPath;  // 相對路徑以程式所在資料夾為準
+        [DataMember(Order = 26)] public int LogoSize;     // 最大邊長（px）
 
         public AppConfig() { SetDefaults(); Normalize(); }
 
@@ -98,6 +102,9 @@ namespace TrayMonitor
             Items = new List<CustomItem>();
             AutoStart = false;
             Migrated = false;
+            ShowLogo = true;
+            LogoPath = "logo.png";
+            LogoSize = 64;
         }
 
         public void Normalize()
@@ -106,6 +113,8 @@ namespace TrayMonitor
             FontSize = Math.Max(6, Math.Min(96, FontSize));
             BoxOpacity = Math.Max(0, Math.Min(100, BoxOpacity));
             RefreshSeconds = Math.Max(5, Math.Min(3600, RefreshSeconds));
+            LogoSize = Math.Max(16, Math.Min(256, LogoSize));
+            if (LogoPath == null) LogoPath = "";
             if (Items == null) Items = new List<CustomItem>();
             foreach (CustomItem it in Items) if (string.IsNullOrEmpty(it.Source)) it.Source = "custom";
             if (!Migrated)

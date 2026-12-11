@@ -29,6 +29,9 @@ namespace TrayMonitor
         private Panel swText, swBox;
         private Label hexText, hexBox;
         private ToggleSwitch togShadow, togBox;
+        private ToggleSwitch togLogo;
+        private TextBox txtLogo;
+        private NumericUpDown nudLogo;
         private TrackBar tbOpacity;
         private Label lblOpacity;
 
@@ -631,9 +634,41 @@ namespace TrayMonitor
             c3.Controls.Add(f4);
             c3.Controls.Add(Note("提示：在純白或純黑桌布上，建議開啟底框或文字陰影以確保清晰可讀。"));
 
+            // Logo 卡片
+            togLogo = NewToggle("在卡片右上角顯示 Logo 圖片");
+            txtLogo = new TextBox();
+            txtLogo.Width = 420;
+            txtLogo.BorderStyle = BorderStyle.FixedSingle;
+            txtLogo.Margin = new Padding(4, 6, 4, 4);
+            Button browse = Ui.MakeButton("瀏覽…", Ui.PickColor);
+            browse.Click += delegate
+            {
+                using (OpenFileDialog dlg = new OpenFileDialog())
+                {
+                    dlg.Title = "選擇 Logo 圖片";
+                    dlg.Filter = "圖片檔案 (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|所有檔案 (*.*)|*.*";
+                    dlg.InitialDirectory = AppDomain.CurrentDomain.BaseDirectory;
+                    if (dlg.ShowDialog(this) == DialogResult.OK) txtLogo.Text = dlg.FileName;
+                }
+            };
+            FlowLayoutPanel f5 = Row();
+            f5.Controls.Add(Ui.MakeLabel("圖片檔案："));
+            f5.Controls.Add(txtLogo);
+            f5.Controls.Add(browse);
+            nudLogo = MakeNud(16, 256, 70);
+            FlowLayoutPanel f6 = Row();
+            f6.Controls.Add(Ui.MakeLabel("最大邊長："));
+            f6.Controls.Add(nudLogo);
+            f6.Controls.Add(Ui.MakeLabel("px（保持原圖比例）"));
+            FlowLayoutPanel c4 = Column();
+            c4.Controls.Add(togLogo);
+            c4.Controls.Add(f5);
+            c4.Controls.Add(f6);
+
             TableLayoutPanel st = Stack();
             StackAdd(st, NewCard("字型與文字（所有顯示列統一此大小）", c1, true), false);
             StackAdd(st, NewCard("卡片底框", c3, true), false);
+            StackAdd(st, NewCard("Logo 圖片", c4, true), false);
             page.Controls.Add(st);
             return page;
         }
@@ -783,6 +818,9 @@ namespace TrayMonitor
             PaintSwatch(swText, hexText, Color.FromArgb(work.TextColor));
             PaintSwatch(swBox, hexBox, Color.FromArgb(work.BoxColor));
             togShadow.Checked = work.Shadow;
+            togLogo.Checked = work.ShowLogo;
+            txtLogo.Text = work.LogoPath ?? "";
+            SetNud(nudLogo, work.LogoSize);
             togBox.Checked = work.BoxEnabled;
             tbOpacity.Value = Math.Max(0, Math.Min(100, work.BoxOpacity));
             lblOpacity.Text = tbOpacity.Value + "%";
@@ -821,6 +859,9 @@ namespace TrayMonitor
             work.FontName = cboFont.SelectedItem as string ?? work.FontName;
             work.FontSize = (int)nudSize.Value;
             work.Shadow = togShadow.Checked;
+            work.ShowLogo = togLogo.Checked;
+            work.LogoPath = txtLogo.Text.Trim();
+            work.LogoSize = (int)nudLogo.Value;
             work.BoxEnabled = togBox.Checked;
             work.BoxOpacity = tbOpacity.Value;
             work.Normalize();
