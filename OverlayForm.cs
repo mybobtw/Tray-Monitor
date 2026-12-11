@@ -35,7 +35,17 @@ namespace TrayMonitor
             StartPosition = FormStartPosition.Manual;
             Cursor = Cursors.SizeAll;
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+            deviceTimer.Interval = 1000;
+            deviceTimer.Tick += delegate
+            {
+                RefreshContent();
+                // 磁碟區掛載 / 卸載有時延遲才完成，連續再更新兩次
+                if (++devicePass < 3) deviceTimer.Start(); else deviceTimer.Stop();
+            };
         }
+
+        private readonly Timer deviceTimer = new Timer();
+        private int devicePass;
 
         protected override bool ShowWithoutActivation { get { return true; } }
 
@@ -57,6 +67,18 @@ namespace TrayMonitor
                 // 點擊時不啟動視窗，維持在最底層
                 m.Result = (IntPtr)NativeMethods.MA_NOACTIVATE;
                 return;
+            }
+            if (m.Msg == NativeMethods.WM_DEVICECHANGE)
+            {
+                int ev = (int)m.WParam;
+                if (ev == NativeMethods.DBT_DEVICEARRIVAL || ev == NativeMethods.DBT_DEVICEREMOVECOMPLETE ||
+                    ev == NativeMethods.DBT_DEVNODES_CHANGED)
+                {
+                    // 接上 / 移除外接碟：立即重新整理磁碟清單
+                    devicePass = 0;
+                    deviceTimer.Stop();
+                    deviceTimer.Start();
+                }
             }
             if (m.Msg == NativeMethods.WM_DPICHANGED)
             {

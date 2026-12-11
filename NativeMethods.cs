@@ -13,6 +13,10 @@ namespace TrayMonitor
         public const int WS_EX_NOACTIVATE = 0x08000000;
 
         public const int WM_MOUSEACTIVATE = 0x0021;
+        public const int WM_DEVICECHANGE = 0x0219;
+        public const int DBT_DEVNODES_CHANGED = 0x0007;
+        public const int DBT_DEVICEARRIVAL = 0x8000;
+        public const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
         public const int WM_WINDOWPOSCHANGING = 0x0046;
         public const int MA_NOACTIVATE = 3;
 
