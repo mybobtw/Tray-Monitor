@@ -1,6 +1,7 @@
 TrayMonitor.exe
+TrayMonitor.xml
 Tray-Monitor.xml
 config.xml
 *.png
 !logo.png
-Tray-Monitor.xml.tmp
+TrayMonitor.xml.tmp

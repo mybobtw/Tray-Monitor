@@ -39,7 +39,7 @@ namespace TrayMonitor
         public CustomItem Clone() { return (CustomItem)MemberwiseClone(); }
     }
 
-    // 設定檔內容（以 Tray-Monitor.xml 儲存）
+    // 設定檔內容（以 TrayMonitor.xml 儲存）
     [DataContract(Name = "Config", Namespace = "")]
     public sealed class AppConfig
     {
@@ -152,25 +152,31 @@ namespace TrayMonitor
         }
     }
 
-    // 讀寫 Tray-Monitor.xml（僅使用 .NET Framework 內建的 DataContractSerializer）
+    // 讀寫 TrayMonitor.xml（僅使用 .NET Framework 內建的 DataContractSerializer）
     internal static class ConfigStore
     {
         public static string ConfigPath
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tray-Monitor.xml"); }
+            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TrayMonitor.xml"); }
         }
 
-        // 舊版檔名；新檔不存在時沿用它，儲存成功後刪除
-        private static string LegacyPath
+        // 舊版檔名；新檔不存在時沿用第一個存在的舊檔，儲存成功後刪除
+        private static readonly string[] LegacyNames = { "Tray-Monitor.xml", "config.xml" };
+
+        private static string[] LegacyPaths()
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.xml"); }
+            string[] r = new string[LegacyNames.Length];
+            for (int i = 0; i < r.Length; i++) r[i] = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LegacyNames[i]);
+            return r;
         }
 
         public static AppConfig Load()
         {
             try
             {
-                string path = File.Exists(ConfigPath) ? ConfigPath : LegacyPath;
+                string path = ConfigPath;
+                if (!File.Exists(path))
+                    foreach (string lp in LegacyPaths()) if (File.Exists(lp)) { path = lp; break; }
                 if (File.Exists(path))
                 {
                     using (FileStream fs = File.OpenRead(path))
@@ -204,7 +210,7 @@ namespace TrayMonitor
                 }
                 if (File.Exists(ConfigPath)) File.Replace(tmp, ConfigPath, null);
                 else File.Move(tmp, ConfigPath);
-                try { if (File.Exists(LegacyPath)) File.Delete(LegacyPath); } catch { }
+                foreach (string lp in LegacyPaths()) { try { if (File.Exists(lp)) File.Delete(lp); } catch { } }
                 return true;
             }
             catch
