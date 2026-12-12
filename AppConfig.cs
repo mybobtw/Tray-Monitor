@@ -39,7 +39,7 @@ namespace TrayMonitor
         public CustomItem Clone() { return (CustomItem)MemberwiseClone(); }
     }
 
-    // 設定檔內容（以 config.xml 儲存）
+    // 設定檔內容（以 Tray-Monitor.xml 儲存）
     [DataContract(Name = "Config", Namespace = "")]
     public sealed class AppConfig
     {
@@ -152,10 +152,16 @@ namespace TrayMonitor
         }
     }
 
-    // 讀寫 config.xml（僅使用 .NET Framework 內建的 DataContractSerializer）
+    // 讀寫 Tray-Monitor.xml（僅使用 .NET Framework 內建的 DataContractSerializer）
     internal static class ConfigStore
     {
         public static string ConfigPath
+        {
+            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tray-Monitor.xml"); }
+        }
+
+        // 舊版檔名；新檔不存在時沿用它，儲存成功後刪除
+        private static string LegacyPath
         {
             get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.xml"); }
         }
@@ -164,9 +170,10 @@ namespace TrayMonitor
         {
             try
             {
-                if (File.Exists(ConfigPath))
+                string path = File.Exists(ConfigPath) ? ConfigPath : LegacyPath;
+                if (File.Exists(path))
                 {
-                    using (FileStream fs = File.OpenRead(ConfigPath))
+                    using (FileStream fs = File.OpenRead(path))
                     {
                         DataContractSerializer ser = new DataContractSerializer(typeof(AppConfig));
                         AppConfig c = (AppConfig)ser.ReadObject(fs);
@@ -197,6 +204,7 @@ namespace TrayMonitor
                 }
                 if (File.Exists(ConfigPath)) File.Replace(tmp, ConfigPath, null);
                 else File.Move(tmp, ConfigPath);
+                try { if (File.Exists(LegacyPath)) File.Delete(LegacyPath); } catch { }
                 return true;
             }
             catch

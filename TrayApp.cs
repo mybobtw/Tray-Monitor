@@ -116,7 +116,7 @@ namespace TrayMonitor
 
         private void ApplyConfigCore(bool save)
         {
-            SyncStartupLink(); // 依 config.xml 還原捷徑（例如 exe 搬移後路徑更新）
+            SyncStartupLink(); // 依 Tray-Monitor.xml 還原捷徑（例如 exe 搬移後路徑更新）
             Overlay.ApplyConfig(Config);
             Overlay.SetOverlayVisible(Config.OverlayVisible);
             timer.Interval = Math.Max(5, Config.RefreshSeconds) * 1000;
@@ -186,7 +186,7 @@ namespace TrayMonitor
         }
 
         // ---------- 開機自動啟動 ----------
-        // 設定值存在 config.xml（AutoStart）；不寫入機碼，改由「啟動」資料夾的捷徑達成自動啟動
+        // 設定值存在 Tray-Monitor.xml（AutoStart）；不寫入機碼，改由「啟動」資料夾的捷徑達成自動啟動
 
         private static string StartupLinkPath
         {
