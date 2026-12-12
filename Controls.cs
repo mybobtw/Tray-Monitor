@@ -365,17 +365,33 @@ namespace TrayMonitor
             Rectangle r = GetTabRect(e.Index);
             bool sel = e.Index == SelectedIndex;
             Color c = TabColors[e.Index % TabColors.Length];
-            Color back = sel ? c : Theme.Mix(c, Color.White, 0.80f);
+            Color back = sel ? c : Theme.Mix(c, Color.White, 0.88f);
             Color fore = sel ? Color.White : Theme.Mix(c, Color.Black, 0.35f);
 
             Graphics g = e.Graphics;
             using (SolidBrush strip = new SolidBrush(Theme.WindowBack))
                 g.FillRectangle(strip, r.Left - 2, r.Top - 2, r.Width + 4, r.Height + 4);
-            Rectangle body = new Rectangle(r.Left + 1, r.Top + 2, r.Width - 3, r.Height - 2);
+            // 選取的頁籤往上多凸出 3px，並加深色底線與朝下的小三角，讓目前所在的功能一眼可辨
+            int lift = sel ? 3 : 0;
+            Rectangle body = new Rectangle(r.Left + 1, r.Top + 2 - lift, r.Width - 3, r.Height - 2 + lift);
             using (SolidBrush b = new SolidBrush(back))
                 g.FillRectangle(b, body);
-            using (Font f = new Font(Font, sel ? FontStyle.Bold : FontStyle.Regular))
-                TextRenderer.DrawText(g, TabPages[e.Index].Text, f, body, fore,
+            if (sel)
+            {
+                Color dark = Theme.Mix(c, Color.Black, 0.35f);
+                int barH = 5;
+                using (SolidBrush db = new SolidBrush(dark))
+                    g.FillRectangle(db, body.Left, body.Bottom - barH, body.Width, barH);
+                int cx = body.Left + body.Width / 2;
+                Point[] tri = { new Point(cx - 8, body.Bottom - barH), new Point(cx + 8, body.Bottom - barH), new Point(cx, body.Bottom - barH + 7) };
+                SmoothingMode old = g.SmoothingMode;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (SolidBrush tb = new SolidBrush(Color.White))
+                    g.FillPolygon(tb, tri);
+                g.SmoothingMode = old;
+            }
+            using (Font f = new Font(Font.FontFamily, Font.Size + (sel ? 1f : 0f), sel ? FontStyle.Bold : FontStyle.Regular))
+                TextRenderer.DrawText(g, TabPages[e.Index].Text, f, new Rectangle(body.Left, body.Top, body.Width, body.Height - 6), fore,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
                     TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
