@@ -173,7 +173,8 @@ namespace TrayMonitor
             tray.Dispose();
             try
             {
-                Overlay.Invoke(new MethodInvoker(delegate
+                // 非同步：Overlay 執行緒若正忙（例如讀取慢速磁碟），結束程式也不會被卡住
+                Overlay.BeginInvoke(new MethodInvoker(delegate
                 {
                     Overlay.Close();
                     Overlay.Dispose();

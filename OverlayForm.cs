@@ -527,9 +527,9 @@ namespace TrayMonitor
                 // 首次建立視窗時尺寸可能尚未生效，再以 Win32 直接設定並同步
                 if (Width != bmp.Width || Height != bmp.Height)
                 {
+                    // SetWindowPos 會同步送出 WM_WINDOWPOSCHANGED，Width/Height 隨即更新，不需 DoEvents（避免重入）
                     NativeMethods.SetWindowPos(Handle, NativeMethods.HWND_BOTTOM, 0, 0, bmp.Width, bmp.Height,
                         NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOACTIVATE);
-                    Application.DoEvents();
                 }
             }
         }
