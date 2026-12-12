@@ -78,6 +78,8 @@ namespace TrayMonitor
         [DataMember(Order = 27)] public bool HasWinPos;
         [DataMember(Order = 28)] public int WinX;
         [DataMember(Order = 29)] public int WinY;
+        // 事先設定好的科室名稱清單（新增「科室」項目時可從下拉選單選取）
+        [DataMember(Order = 30)] public List<string> Departments;
 
         public AppConfig() { SetDefaults(); Normalize(); }
 
@@ -112,6 +114,7 @@ namespace TrayMonitor
             HasWinPos = false;
             WinX = 0;
             WinY = 0;
+            Departments = new List<string>();
         }
 
         public void Normalize()
@@ -123,6 +126,7 @@ namespace TrayMonitor
             LogoSize = Math.Max(16, Math.Min(256, LogoSize));
             if (LogoPath == null) LogoPath = "";
             if (Items == null) Items = new List<CustomItem>();
+            if (Departments == null) Departments = new List<string>();
             foreach (CustomItem it in Items) if (string.IsNullOrEmpty(it.Source)) it.Source = "custom";
             if (!Migrated)
             {
@@ -143,6 +147,7 @@ namespace TrayMonitor
             AppConfig c = (AppConfig)MemberwiseClone();
             c.Items = new List<CustomItem>();
             foreach (CustomItem it in Items) c.Items.Add(it.Clone());
+            c.Departments = new List<string>(Departments);
             return c;
         }
     }

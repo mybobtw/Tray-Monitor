@@ -406,7 +406,7 @@ namespace TrayMonitor
 
         private void AddItem()
         {
-            using (ItemDialog dlg = new ItemDialog(false, SysInfo.Custom, "", "", UsedSources(null)))
+            using (ItemDialog dlg = new ItemDialog(false, SysInfo.Custom, "", "", UsedSources(null), work.Departments))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 work.Items.Add(new CustomItem(dlg.ItemSource, dlg.ItemLabel, dlg.ItemText));
@@ -420,7 +420,7 @@ namespace TrayMonitor
             CustomItem ci = SelectedCustom("修改");
             if (ci == null) return;
             int idx = work.Items.IndexOf(ci);
-            using (ItemDialog dlg = new ItemDialog(true, ci.Source, ci.Label, ci.Text, UsedSources(ci)))
+            using (ItemDialog dlg = new ItemDialog(true, ci.Source, ci.Label, ci.Text, UsedSources(ci), work.Departments))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 ci.Source = dlg.ItemSource;
