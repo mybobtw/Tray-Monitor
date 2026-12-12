@@ -181,13 +181,17 @@ namespace TrayMonitor
         {
             try
             {
-                using (FileStream fs = File.Create(ConfigPath))
+                // 先寫暫存檔，成功後再取代正式檔；寫到一半失敗時原檔不受影響
+                string tmp = ConfigPath + ".tmp";
+                using (FileStream fs = File.Create(tmp))
                 using (XmlWriter w = XmlWriter.Create(fs, new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) }))
                 {
                     DataContractSerializer ser = new DataContractSerializer(typeof(AppConfig));
                     ser.WriteObject(w, cfg);
                     w.Flush();
                 }
+                if (File.Exists(ConfigPath)) File.Replace(tmp, ConfigPath, null);
+                else File.Move(tmp, ConfigPath);
                 return true;
             }
             catch
