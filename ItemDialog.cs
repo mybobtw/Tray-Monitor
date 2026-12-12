@@ -22,7 +22,7 @@ namespace TrayMonitor
 
         public string ItemLabel { get { return txtLabel.Text.Trim(); } }
         public string ItemSource { get { return ((SourceInfo)cboSource.SelectedItem).Key; } }
-        public string ItemText { get { return ItemSource == SysInfo.Custom ? txtText.Text.Trim() : ""; } }
+        public string ItemText { get { return SysInfo.IsEditable(ItemSource) ? txtText.Text.Trim() : ""; } }
 
         public ItemDialog(bool isEdit, string source, string label, string text, ICollection<string> usedSources)
         {
@@ -111,7 +111,7 @@ namespace TrayMonitor
         private void SourceChanged()
         {
             string cur = txtLabel.Text.Trim();
-            if (lastSource == SysInfo.Custom) customText = txtText.Text;
+            if (SysInfo.IsEditable(lastSource)) customText = txtText.Text;
             if (cur.Length == 0 || cur == SysInfo.DefaultLabel(lastSource))
                 txtLabel.Text = SysInfo.DefaultLabel(ItemSource);
             lastSource = ItemSource;
@@ -121,7 +121,7 @@ namespace TrayMonitor
         // 自訂文字可輸入內容；其他項目由程式自動取得，內容欄僅顯示目前的值
         private void ApplySource(bool changed)
         {
-            bool custom = ItemSource == SysInfo.Custom;
+            bool custom = SysInfo.IsEditable(ItemSource);
             txtText.ReadOnly = !custom;
             txtText.Multiline = !custom;
             txtText.ScrollBars = custom ? ScrollBars.None : ScrollBars.Vertical;

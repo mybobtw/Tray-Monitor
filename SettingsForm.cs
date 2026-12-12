@@ -55,6 +55,18 @@ namespace TrayMonitor
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(920, 760);
+            // 還原上次的位置（標題列仍在某個螢幕內才採用，否則置中）
+            if (app.Config.HasWinPos)
+            {
+                Point probe = new Point(app.Config.WinX + 100, app.Config.WinY + 10);
+                foreach (Screen sc in Screen.AllScreens)
+                    if (sc.WorkingArea.Contains(probe))
+                    {
+                        StartPosition = FormStartPosition.Manual;
+                        Location = new Point(app.Config.WinX, app.Config.WinY);
+                        break;
+                    }
+            }
 
             ColorTabControl tabs = new ColorTabControl();
             tabs.TabColors = new Color[] {
@@ -89,6 +101,7 @@ namespace TrayMonitor
                 clock.Stop();
                 clock.Dispose();
                 app.Overlay.PositionChanging -= OnOverlayMoved;
+                app.SaveSettingsWindowPos(Location);
             };
         }
 
@@ -364,7 +377,7 @@ namespace TrayMonitor
             grid.Rows.Clear();
             foreach (CustomItem ci in work.Items)
             {
-                int i = grid.Rows.Add(ci.Enabled, ci.Label ?? "", SysInfo.Find(ci.Source).Key == SysInfo.Custom ? (ci.Text ?? "") : "（自動）" + SysInfo.Get(ci.Source));
+                int i = grid.Rows.Add(ci.Enabled, ci.Label ?? "", SysInfo.IsEditable(SysInfo.Find(ci.Source).Key) ? (ci.Text ?? "") : "（自動）" + SysInfo.Get(ci.Source));
                 grid.Rows[i].Tag = ci;
             }
             grid.ClearSelection();

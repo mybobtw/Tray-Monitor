@@ -9,6 +9,19 @@ using Microsoft.Win32;
 
 namespace TrayMonitor
 {
+    // 位置確定時的快照；由 UI 執行緒寫回正式設定
+    internal sealed class PositionEventArgs : EventArgs
+    {
+        public int X, Y, ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight;
+
+        public void ApplyTo(AppConfig c)
+        {
+            c.X = X; c.Y = Y; c.HasPosition = true;
+            c.ScreenLeft = ScreenLeft; c.ScreenTop = ScreenTop;
+            c.ScreenWidth = ScreenWidth; c.ScreenHeight = ScreenHeight;
+        }
+    }
+
     // 桌面懸浮顯示視窗：無邊框、逐點透明（Layered Window）、貼在桌布之上且位於所有視窗之下
     internal sealed class OverlayForm : Form
     {
@@ -26,7 +39,7 @@ namespace TrayMonitor
         // 位置改變中（拖曳 / 九宮格 / 座標套用）
         public event EventHandler PositionChanging;
         // 位置確定（放開滑鼠、九宮格歸位、螢幕變更自動拉回）
-        public event EventHandler PositionCommitted;
+        public event EventHandler<PositionEventArgs> PositionCommitted;
 
         public OverlayForm()
         {
@@ -112,8 +125,8 @@ namespace TrayMonitor
         public void ApplyConfig(AppConfig c)
         {
             if (InvokeRequired) { Invoke(new MethodInvoker(delegate { ApplyConfig(c); })); return; }
-            cfg = c;
-            SetLocked(c.Locked);
+            cfg = c.Clone(); // 私有副本：本執行緒只讀寫自己的設定，不與 UI 執行緒共用物件
+            SetLocked(cfg.Locked);
             BuildLines();
             Render();
             if (!c.HasPosition) MoveToDefault();
@@ -176,6 +189,11 @@ namespace TrayMonitor
                     string text = it.Text ?? "";
                     if (label.Length == 0 && text.Length == 0) continue;
                     lines.Add(new string[] { label, text, "custom" });
+                }
+                else if (src == SysInfo.Dept)
+                {
+                    string d = it.Text ?? "";
+                    lines.Add(new string[] { label, d.Length == 0 ? "（未設定）" : d, "custom" });
                 }
                 else if (src == "hdd")
                 {
@@ -580,19 +598,17 @@ namespace TrayMonitor
 
         private void Commit()
         {
-            if (cfg != null)
-            {
-                cfg.X = Left;
-                cfg.Y = Top;
-                cfg.HasPosition = true;
-                // 記錄儲存位置時的螢幕範圍，解析度改變時據此換算
-                Rectangle vs = SystemInformation.VirtualScreen;
-                cfg.ScreenLeft = vs.Left;
-                cfg.ScreenTop = vs.Top;
-                cfg.ScreenWidth = vs.Width;
-                cfg.ScreenHeight = vs.Height;
-            }
-            if (PositionCommitted != null) PositionCommitted(this, EventArgs.Empty);
+            PositionEventArgs a = new PositionEventArgs();
+            a.X = Left;
+            a.Y = Top;
+            // 記錄儲存位置時的螢幕範圍，解析度改變時據此換算
+            Rectangle vs = SystemInformation.VirtualScreen;
+            a.ScreenLeft = vs.Left;
+            a.ScreenTop = vs.Top;
+            a.ScreenWidth = vs.Width;
+            a.ScreenHeight = vs.Height;
+            if (cfg != null) a.ApplyTo(cfg);
+            if (PositionCommitted != null) PositionCommitted(this, a);
         }
 
         // ---------- 位置 / 螢幕邊界 ----------

@@ -18,6 +18,10 @@ namespace TrayMonitor
     internal static class SysInfo
     {
         public const string Custom = "custom";
+        public const string Dept = "dept";
+
+        // 內容由使用者輸入（存在 CustomItem.Text）的資料來源
+        public static bool IsEditable(string key) { return key == Custom || key == Dept; }
 
         public static readonly SourceInfo[] Sources = new SourceInfo[]
         {
@@ -28,6 +32,7 @@ namespace TrayMonitor
             new SourceInfo("ram", "RAM"),
             new SourceInfo("hdd", "硬碟（所有固定磁碟）"),
             new SourceInfo("user", "使用者名稱"),
+            new SourceInfo(Dept, "科室（自行設定）"),
             new SourceInfo(Custom, "自訂文字")
         };
 
@@ -49,6 +54,7 @@ namespace TrayMonitor
                 case "ram": return "記憶體";
                 case "hdd": return "硬碟";
                 case "user": return "使用者";
+                case "dept": return "科室";
                 default: return "";
             }
         }

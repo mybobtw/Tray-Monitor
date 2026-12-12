@@ -51,7 +51,10 @@ namespace TrayMonitor
 
             Overlay = StartOverlayThread();
             // 位置確定事件來自懸浮視窗的執行緒，切回 UI 執行緒後再寫入設定檔
-            Overlay.PositionCommitted += delegate { marshal.BeginInvoke(new MethodInvoker(Save)); };
+            Overlay.PositionCommitted += delegate(object s, PositionEventArgs a)
+            {
+                marshal.BeginInvoke(new MethodInvoker(delegate { a.ApplyTo(Config); Save(); }));
+            };
 
             miShow = new ToolStripMenuItem("顯示 / 隱藏桌面資訊");
             miLock = new ToolStripMenuItem("鎖定桌面位置");
@@ -122,6 +125,16 @@ namespace TrayMonitor
             if (save) Save();
         }
 
+        // 設定視窗關閉時記錄最後位置
+        public void SaveSettingsWindowPos(Point p)
+        {
+            if (Config.HasWinPos && Config.WinX == p.X && Config.WinY == p.Y) return;
+            Config.HasWinPos = true;
+            Config.WinX = p.X;
+            Config.WinY = p.Y;
+            Save();
+        }
+
         private void Save()
         {
             if (!ConfigStore.Save(Config))
@@ -152,12 +165,12 @@ namespace TrayMonitor
         private void ExitApp()
         {
             timer.Stop();
+            if (settings != null && !settings.IsDisposed) settings.Close(); // 先關，讓它存下視窗位置
             // 位置只在使用者拖曳 / 歸位 / 套用座標時儲存（Commit 已即時寫入），
             // 結束時不再覆寫，避免把螢幕暫時變動造成的臨時位置存進設定檔。
             Save();
             tray.Visible = false;
             tray.Dispose();
-            if (settings != null && !settings.IsDisposed) settings.Close();
             try
             {
                 Overlay.Invoke(new MethodInvoker(delegate

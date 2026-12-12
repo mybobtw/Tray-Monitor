@@ -74,6 +74,10 @@ namespace TrayMonitor
         [DataMember(Order = 24)] public bool ShowLogo;
         [DataMember(Order = 25)] public string LogoPath;  // 相對路徑以程式所在資料夾為準
         [DataMember(Order = 26)] public int LogoSize;     // 最大邊長（px）
+        // 設定視窗最後的位置（視窗大小固定，不需儲存）
+        [DataMember(Order = 27)] public bool HasWinPos;
+        [DataMember(Order = 28)] public int WinX;
+        [DataMember(Order = 29)] public int WinY;
 
         public AppConfig() { SetDefaults(); Normalize(); }
 
@@ -105,6 +109,9 @@ namespace TrayMonitor
             ShowLogo = true;
             LogoPath = "logo.png";
             LogoSize = 64;
+            HasWinPos = false;
+            WinX = 0;
+            WinY = 0;
         }
 
         public void Normalize()
