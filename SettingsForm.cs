@@ -9,7 +9,6 @@ namespace TrayMonitor
     {
         private readonly TrayApp app;
         private AppConfig work;
-        private bool syncing;
         private int tick;
 
         private Label lblIp, lblTime;
@@ -373,7 +372,6 @@ namespace TrayMonitor
 
         private void FillGrid()
         {
-            syncing = true;
             grid.Rows.Clear();
             foreach (CustomItem ci in work.Items)
             {
@@ -381,7 +379,6 @@ namespace TrayMonitor
                 grid.Rows[i].Tag = ci;
             }
             grid.ClearSelection();
-            syncing = false;
         }
 
         private CustomItem SelectedCustom(string actionName)
@@ -572,9 +569,7 @@ namespace TrayMonitor
 
         public void SyncLock(bool locked)
         {
-            syncing = true;
             togLock.Checked = locked;
-            syncing = false;
         }
 
         // ---------- 分頁三：外觀樣式 ----------
@@ -822,7 +817,6 @@ namespace TrayMonitor
 
         private void LoadFromWork()
         {
-            syncing = true;
             FillGrid();
             SetNud(nudRefresh, work.RefreshSeconds);
             SetNud(nudX, app.Overlay.Left);
@@ -842,7 +836,6 @@ namespace TrayMonitor
             togBox.Checked = work.BoxEnabled;
             tbOpacity.Value = Math.Max(0, Math.Min(100, work.BoxOpacity));
             lblOpacity.Text = tbOpacity.Value + "%";
-            syncing = false;
         }
 
         private void OnReset(object sender, EventArgs e)
