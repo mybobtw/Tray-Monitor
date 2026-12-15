@@ -31,11 +31,11 @@ namespace TrayMonitor
         {
             List<EnvItem> r = new List<EnvItem>();
 
-            // 1. 處理序位元：固定為 x86
-            bool x86 = IntPtr.Size == 4;
-            r.Add(new EnvItem("處理序位元", x86 ? "x86 (32 位元)" : (IntPtr.Size * 8) + " 位元",
-                x86 ? EnvItem.Ok : EnvItem.Fail,
-                "此程式必須以 x86 (32 位元) 模式執行，目前為 " + (IntPtr.Size * 8) + " 位元。\n請使用 x86 平台重新編譯。"));
+            // 1. 處理序位元：固定為 x64
+            bool x64 = IntPtr.Size == 8;
+            r.Add(new EnvItem("處理序位元", x64 ? "x64 (64 位元)" : (IntPtr.Size * 8) + " 位元",
+                x64 ? EnvItem.Ok : EnvItem.Fail,
+                "此程式必須以 x64 (64 位元) 模式執行，目前為 " + (IntPtr.Size * 8) + " 位元。\n請使用 x64 平台重新編譯，並在 64 位元 Windows 上執行。"));
 
             // 2. 作業系統：Windows 7 以上
             Version os = Environment.OSVersion.Version;

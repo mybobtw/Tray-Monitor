@@ -15,7 +15,7 @@
 ## 快速開始
 
 1. 安裝 .NET Framework 4.8（Windows 10 1903 以上已內建）。
-2. 執行 `build.bat` 產生 `TrayMonitor.exe`。
+2. 執行 `build.bat` 產生 `TrayMonitor.exe`（x64、版本為建置時間戳、自動簽章，細節見 [規格.md](規格.md)）。
 3. 雙擊 `TrayMonitor.exe`；系統匣出現圖示，桌面右上角出現資訊卡片。
 4. 雙擊系統匣圖示開啟設定。
 5. （選用）把 Logo 圖片放成程式資料夾的 `logo.png`，會顯示在卡片右上角；可在「外觀樣式」頁更換。圖片需有真正的透明背景。
