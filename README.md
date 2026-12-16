@@ -12,7 +12,9 @@
 .\TrayMonitor_x64.exe
 ```
 
-需要 .NET Framework 4.8（Windows 10 1903 以上已內建）。
+建置會編成 x64，版本號為時間戳 `YYYYMMDD_HHMMSS`，並以 `sign.ps1` 簽章（預設自簽憑證；正式發佈請設 `SIGN_THUMBPRINT`）。
+
+需要 64 位元 Windows 與 .NET Framework 4.8（Windows 10 1903 以上已內建）。
 
 ## 文件
 
