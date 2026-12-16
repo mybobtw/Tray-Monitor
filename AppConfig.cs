@@ -135,9 +135,10 @@ namespace TrayMonitor
                 CustomItem p = new CustomItem("ip", "IP 位址", ""); p.Enabled = ShowIp;
                 CustomItem o = new CustomItem("os", "作業系統", ""); o.Enabled = ShowOs;
                 CustomItem c = new CustomItem("cpu", "CPU", "");
+                CustomItem g = new CustomItem("gpu", "顯示卡", "");
                 CustomItem m = new CustomItem("ram", "記憶體", "");
-                Items.Insert(0, m); Items.Insert(0, c);
-                Items.Insert(0, o); Items.Insert(0, p); Items.Insert(0, h);
+                // 預設順序：作業系統、CPU、顯示卡、記憶體、IP；電腦名稱預設不顯示，放在最後
+                Items.InsertRange(0, new CustomItem[] { o, c, g, m, p, h });
                 Migrated = true;
             }
         }
