@@ -102,7 +102,7 @@ namespace TrayMonitor
             BoxColor = ColorTranslator.FromHtml("#1E222A").ToArgb(); // 深石板灰
             BoxOpacity = 80;
             RefreshSeconds = 30;
-            ShowHostname = true;
+            ShowHostname = false; // 預設不顯示電腦名稱
             ShowIp = true;
             ShowOs = true;
             Items = new List<CustomItem>();
@@ -172,9 +172,9 @@ namespace TrayMonitor
 
         public static AppConfig Load()
         {
+            string path = ConfigPath;
             try
             {
-                string path = ConfigPath;
                 if (!File.Exists(path))
                     foreach (string lp in LegacyPaths()) if (File.Exists(lp)) { path = lp; break; }
                 if (File.Exists(path))
@@ -190,7 +190,8 @@ namespace TrayMonitor
             }
             catch
             {
-                // 檔案毀損時使用預設值
+                // 檔案毀損時使用預設值；先備份成 .bad，避免下次儲存覆蓋掉原內容
+                try { if (File.Exists(path)) File.Copy(path, ConfigPath + ".bad", true); } catch { }
             }
             return new AppConfig();
         }

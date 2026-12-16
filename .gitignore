@@ -1,3 +1,4 @@
+TrayMonitor_x64.exe
 TrayMonitor.exe
 TrayMonitor.xml
 Tray-Monitor.xml
@@ -5,3 +6,4 @@ config.xml
 *.png
 !logo.png
 TrayMonitor.xml.tmp
+VersionInfo.cs

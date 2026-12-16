@@ -40,6 +40,8 @@ namespace TrayMonitor
         public event EventHandler PositionChanging;
         // 位置確定（放開滑鼠、九宮格歸位、螢幕變更自動拉回）
         public event EventHandler<PositionEventArgs> PositionCommitted;
+        // 在卡片上按滑鼠右鍵（由 TrayApp 顯示與系統匣相同的選單）
+        public event EventHandler ContextRequested;
 
         public OverlayForm()
         {
@@ -200,6 +202,14 @@ namespace TrayMonitor
                     // 每顆固定硬碟一列：標籤後面加上磁碟代號
                     foreach (string[] d in SysInfo.Disks())
                         lines.Add(new string[] { label + " " + d[0].TrimEnd(':'), d[1], "custom" });
+                }
+                else if (src == "gpu")
+                {
+                    // 每張顯示卡一列；多張時標籤後面加上序號
+                    List<string> gs = SysInfo.Gpus();
+                    if (gs.Count == 0) lines.Add(new string[] { label, "（找不到顯示卡）", "custom" });
+                    for (int i = 0; i < gs.Count; i++)
+                        lines.Add(new string[] { gs.Count > 1 ? label + " " + (i + 1) : label, gs[i], "custom" });
                 }
                 else if (src == "ip")
                 {
@@ -581,6 +591,7 @@ namespace TrayMonitor
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (e.Button == MouseButtons.Right && ContextRequested != null) ContextRequested(this, EventArgs.Empty);
             if (dragging && e.Button == MouseButtons.Left)
             {
                 dragging = false;

@@ -30,6 +30,7 @@ namespace TrayMonitor
             new SourceInfo("os", "作業系統"),
             new SourceInfo("cpu", "CPU"),
             new SourceInfo("ram", "RAM"),
+            new SourceInfo("gpu", "顯示卡"),
             new SourceInfo("hdd", "硬碟（所有固定磁碟）"),
             new SourceInfo("user", "使用者名稱"),
             new SourceInfo(Dept, "科室（自行設定）"),
@@ -52,6 +53,7 @@ namespace TrayMonitor
                 case "os": return "作業系統";
                 case "cpu": return "CPU";
                 case "ram": return "記憶體";
+                case "gpu": return "顯示卡";
                 case "hdd": return "硬碟";
                 case "user": return "使用者";
                 case "dept": return "科室";
@@ -73,6 +75,7 @@ namespace TrayMonitor
                     case "os": return EnvCheck.GetOsName();
                     case "cpu": return Cpu();
                     case "ram": return Ram();
+                    case "gpu": { List<string> g = Gpus(); return g.Count == 0 ? "（找不到顯示卡）" : string.Join("\n", g.ToArray()); }
                     case "hdd": return Hdd();
                     case "user": return Environment.UserName;
                 }
@@ -99,6 +102,51 @@ namespace TrayMonitor
                 cpuCache = name + "（" + Environment.ProcessorCount + " 執行緒）";
             }
             return cpuCache;
+        }
+
+        private static List<string> gpuCache;
+
+        // 顯示卡清單（讀顯示器類別的機碼，不用 WMI）；排除虛擬 / 遠端顯示器
+        public static List<string> Gpus()
+        {
+            if (gpuCache != null) return gpuCache;
+            List<string> r = new List<string>();
+            try
+            {
+                RegistryView view = Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32;
+                using (RegistryKey bk = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                using (RegistryKey cls = bk.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                {
+                    if (cls != null)
+                        foreach (string sub in cls.GetSubKeyNames())
+                        {
+                            int dummy;
+                            if (sub.Length != 4 || !int.TryParse(sub, out dummy)) continue;
+                            try
+                            {
+                                using (RegistryKey k = cls.OpenSubKey(sub))
+                                {
+                                    string name = k == null ? null : k.GetValue("DriverDesc") as string;
+                                    if (string.IsNullOrEmpty(name)) continue;
+                                    if (name.IndexOf("Basic Display", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        name.IndexOf("Remote", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                        name.IndexOf("Mirror", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                                    long mem = 0;
+                                    object v = k.GetValue("HardwareInformation.qwMemorySize");
+                                    if (v is long) mem = (long)v;
+                                    else if (v is byte[] && ((byte[])v).Length >= 8) mem = BitConverter.ToInt64((byte[])v, 0);
+                                    string text = name.Trim();
+                                    if (mem > 0) text += "（" + Math.Round(mem / 1073741824.0) + " GB）";
+                                    if (!r.Contains(text)) r.Add(text);
+                                }
+                            }
+                            catch { }
+                        }
+                }
+            }
+            catch { }
+            gpuCache = r;
+            return r;
         }
 
         private static string Ram()

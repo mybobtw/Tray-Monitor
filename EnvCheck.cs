@@ -31,11 +31,11 @@ namespace TrayMonitor
         {
             List<EnvItem> r = new List<EnvItem>();
 
-            // 1. 處理序位元：固定為 x86
-            bool x86 = IntPtr.Size == 4;
-            r.Add(new EnvItem("處理序位元", x86 ? "x86 (32 位元)" : (IntPtr.Size * 8) + " 位元",
-                x86 ? EnvItem.Ok : EnvItem.Fail,
-                "此程式必須以 x86 (32 位元) 模式執行，目前為 " + (IntPtr.Size * 8) + " 位元。\n請使用 x86 平台重新編譯。"));
+            // 1. 處理序位元：固定為 x64
+            bool x64 = IntPtr.Size == 8;
+            r.Add(new EnvItem("處理序位元", x64 ? "x64 (64 位元)" : (IntPtr.Size * 8) + " 位元",
+                x64 ? EnvItem.Ok : EnvItem.Fail,
+                "此程式必須以 x64 (64 位元) 模式執行，目前為 " + (IntPtr.Size * 8) + " 位元。\n請使用 x64 平台重新編譯，並在 64 位元 Windows 上執行。"));
 
             // 2. 作業系統：Windows 7 以上
             Version os = Environment.OSVersion.Version;
@@ -79,7 +79,7 @@ namespace TrayMonitor
             r.Add(new EnvItem("本機 IPv4", ip ?? NetInfo.NoNetwork, ip != null ? EnvItem.Ok : EnvItem.Warn, ""));
 
             // 7. 開機自動啟動捷徑
-            string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "TrayMonitor.lnk");
+            string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "TrayMonitor.lnk");
             r.Add(new EnvItem("開機自動啟動", File.Exists(lnk) ? "已設定（啟動資料夾有捷徑）" : "未設定", EnvItem.Ok, ""));
 
             return r;
