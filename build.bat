@@ -1,10 +1,12 @@
 @echo off
 rem Build single x64 exe using Windows built-in C# compiler (no Visual Studio needed)
-rem Version = build timestamp YYYYMMDD_HHMMSS (stored as AssemblyInformationalVersion)
+rem Version = build timestamp YYYYMMDD_HHMMSS (AssemblyInformationalVersion); file version = YYYY.MMDD.HHMM.SS (AssemblyFileVersion)
 set CSC=%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set VER=%%i
+set FVER=%VER:~0,4%.%VER:~4,4%.%VER:~9,4%.%VER:~13,2%
 set VERFILE=%TEMP%\TrayMonitor.Version.cs
 > "%VERFILE%" echo [assembly: System.Reflection.AssemblyInformationalVersion("%VER%")]
+>> "%VERFILE%" echo [assembly: System.Reflection.AssemblyFileVersion("%FVER%")]
 "%CSC%" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:app.ico /resource:app.ico,TrayMonitor.app.ico /out:TrayMonitor_x64.exe ^
   /reference:System.dll /reference:System.Core.dll /reference:System.Xml.dll /reference:System.Drawing.dll ^
   /reference:System.Windows.Forms.dll /reference:System.Runtime.Serialization.dll ^
